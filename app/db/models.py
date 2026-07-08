@@ -28,7 +28,7 @@ def utcnow() -> datetime:
 # ---------------------------------------------------------------------------
 
 
-class EventStatus(str, enum.Enum):
+class EventStatus(enum.StrEnum):
     active = "active"
     generating = "generating"
     ready = "ready"
@@ -36,24 +36,24 @@ class EventStatus(str, enum.Enum):
     archived = "archived"
 
 
-class RecapTier(str, enum.Enum):
+class RecapTier(enum.StrEnum):
     free = "free"
     event_pack = "event_pack"
 
 
-class UploadStatus(str, enum.Enum):
+class UploadStatus(enum.StrEnum):
     pending = "pending"
     uploaded = "uploaded"
     rejected = "rejected"
     deleted = "deleted"
 
 
-class ReviewStatus(str, enum.Enum):
+class ReviewStatus(enum.StrEnum):
     included = "included"
     excluded = "excluded"
 
 
-class JobStatus(str, enum.Enum):
+class JobStatus(enum.StrEnum):
     queued = "queued"
     processing = "processing"
     completed = "completed"

@@ -69,6 +69,10 @@ def test_db():
     )
 
     new_engine = create_async_engine(TEST_DATABASE_URL, echo=False)
+    # WARNING: Tests must always access the engine via `db_base.engine` (module
+    # reference), NEVER via `from app.db.base import engine`. An import-time
+    # capture binds the *pre-swap* dev engine and would silently run assertions
+    # against the development database instead of the test database.
     db_base.engine = new_engine
     db_base.AsyncSessionLocal = async_sessionmaker(
         bind=new_engine,
