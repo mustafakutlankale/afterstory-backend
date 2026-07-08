@@ -21,14 +21,18 @@ _APPLE_JWKS_URL = "https://appleid.apple.com/auth/keys"
 _APPLE_ISSUER = "https://appleid.apple.com"
 
 
-async def _load_apple_jwks() -> dict[str, PyJWK]:
+async def _load_apple_jwks(force_refresh: bool = False) -> dict[str, PyJWK]:
     """Fetch Apple's JWKS and return a dict mapping kid -> PyJWK.
 
     Results are cached in _jwks_cache for the process lifetime so we
     don't hit Apple's endpoint on every request.  Tests monkeypatch
     this function to avoid any real network traffic.
+
+    Args:
+        force_refresh: When True, bypass the cache and re-fetch from Apple
+            even if _jwks_cache is populated (e.g. after a key rotation).
     """
-    if _jwks_cache:
+    if _jwks_cache and not force_refresh:
         return _jwks_cache
 
     async with httpx.AsyncClient(timeout=10) as client:
@@ -36,6 +40,7 @@ async def _load_apple_jwks() -> dict[str, PyJWK]:
         response.raise_for_status()
         jwks_data = response.json()
 
+    _jwks_cache.clear()
     for key_data in jwks_data.get("keys", []):
         kid = key_data.get("kid")
         if kid:
@@ -75,12 +80,15 @@ async def verify_apple_identity_token(identity_token: str) -> AppleClaims:
 
     try:
         jwks = await _load_apple_jwks()
+        pyjwk = jwks.get(kid)
+        if pyjwk is None:
+            jwks = await _load_apple_jwks(force_refresh=True)  # possible key rotation
+            pyjwk = jwks.get(kid)
     except Exception as exc:
         raise ApiError(
             401, "invalid_apple_token", "Unable to fetch Apple public keys."
         ) from exc
 
-    pyjwk = jwks.get(kid)
     if pyjwk is None:
         raise ApiError(
             401,

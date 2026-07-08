@@ -112,7 +112,7 @@ def patch_jwks(monkeypatch):
     # Build a PyJWK from the test public key via JWK dict (kid already embedded).
     fake_pyjwk = _build_fake_pyjwk()
 
-    async def _fake_load_apple_jwks():
+    async def _fake_load_apple_jwks(force_refresh: bool = False):
         """Return a dict mapping kid -> PyJWK for the test key."""
         return {_KID: fake_pyjwk}
 
