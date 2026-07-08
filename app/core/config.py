@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -32,6 +33,12 @@ class Settings(BaseSettings):
     ai_provider: str = "anthropic"
     ai_api_key: str = ""
     ai_vision_model: str = "claude-sonnet-4-6"
+
+    @model_validator(mode="after")
+    def set_jwt_audience_from_bundle_id(self) -> "Settings":
+        """JWT audience must equal the Apple bundle id (the token's intended audience)."""
+        self.jwt_audience = self.apple_bundle_id
+        return self
 
 
 @lru_cache
