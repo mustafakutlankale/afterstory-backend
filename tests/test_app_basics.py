@@ -15,3 +15,5 @@ async def test_error_envelope(client):
     assert r.status_code == 418
     body = r.json()["error"]
     assert body["code"] == "boom" and body["request_id"]
+    assert body["message"]
+    assert r.headers.get("x-request-id")

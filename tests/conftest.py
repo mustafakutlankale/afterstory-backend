@@ -1,3 +1,7 @@
+import os
+
+os.environ.setdefault("JWT_SIGNING_KEY", "test-signing-key-for-pytest")
+
 import pytest
 from httpx import AsyncClient, ASGITransport
 from app.main import create_app
