@@ -11,7 +11,7 @@ def test_settings_loads_from_env(monkeypatch):
 
 
 def test_jwt_audience_follows_apple_bundle_id(monkeypatch):
-    """JWT audience must track the Apple bundle id when the bundle id is overridden."""
+    """JWT audience must equal the bundle id when bundle id is overridden."""
     monkeypatch.setenv("JWT_SIGNING_KEY", "x" * 40)
     monkeypatch.setenv("APPLE_BUNDLE_ID", "com.other.App")
     get_settings.cache_clear()

@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def set_jwt_audience_from_bundle_id(self) -> "Settings":
-        """JWT audience must equal the Apple bundle id (the token's intended audience)."""
+        """JWT audience must equal the apple bundle id."""
         self.jwt_audience = self.apple_bundle_id
         return self
 
